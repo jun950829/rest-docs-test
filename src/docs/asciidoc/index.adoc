@@ -1,0 +1,27 @@
+= Todo API 문서
+:toc: left
+:toclevels: 2
+:sectanchors:
+:doctype: book
+
+== Todo
+
+=== Create
+include::{snippets}/create-todo/http-request.adoc[]
+include::{snippets}/create-todo/http-response.adoc[]
+
+=== List
+include::{snippets}/list-todos/http-request.adoc[]
+include::{snippets}/list-todos/http-response.adoc[]
+
+=== Get One
+include::{snippets}/get-todo/http-request.adoc[]
+include::{snippets}/get-todo/http-response.adoc[]
+
+=== Update (Patch)
+include::{snippets}/update-todo/http-request.adoc[]
+include::{snippets}/update-todo/http-response.adoc[]
+
+=== Delete
+include::{snippets}/delete-todo/http-request.adoc[]
+include::{snippets}/delete-todo/http-response.adoc[]

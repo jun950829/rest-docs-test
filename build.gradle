@@ -1,0 +1,64 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.3.3'
+	id 'io.spring.dependency-management' version '1.1.5'
+	id 'org.asciidoctor.jvm.convert' version '4.0.2'
+}
+
+group = 'com.restdocs'
+version = '0.0.1-SNAPSHOT'
+description = 'RestDocsWithDDD'
+
+java {
+	sourceCompatibility = '17'
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+	runtimeOnly 'com.h2database:h2'
+
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc'
+}
+
+tasks.withType(Test).configureEach {
+	useJUnitPlatform()
+	systemProperty 'spring.profiles.active', 'test'
+}
+
+def snippetsDir = layout.buildDirectory.dir('generated-snippets')
+
+tasks.withType(Test).configureEach {
+	useJUnitPlatform()
+	systemProperty 'spring.profiles.active', 'test'
+	// 테스트가 스니펫을 산출하도록 지정
+	outputs.dir(snippetsDir)
+}
+
+tasks.named('asciidoctor') {
+	dependsOn(tasks.named('test'))
+	// asciidoctor 입력으로 스니펫 폴더 알려주기
+	inputs.dir(snippetsDir)
+	// 💡 include::{snippets}/... 형태를 쓸 수 있도록 속성 정의
+	attributes 'snippets': snippetsDir.get().asFile
+}
+
+tasks.register('copyRestDocs', Copy) {
+	dependsOn(tasks.named('asciidoctor'))
+	from(tasks.named('asciidoctor').get().outputs)
+	into('src/main/resources/static/docs')
+}
+
+tasks.named('bootJar') {
+	dependsOn(tasks.named('copyRestDocs'))
+}
